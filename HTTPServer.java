@@ -1,4 +1,5 @@
 import java.net.*;
+import java.nio.charset.Charset;
 import java.io.*;
 
 public class HTTPServer {
@@ -17,17 +18,15 @@ public class HTTPServer {
         System.out.println("connection received from : " + connection.getInetAddress().getHostName());
         
         InputStream inStream = connection.getInputStream();
+        OutputStream outStream = connection.getOutputStream();
         System.out.println("############################");
         
         RequestParser parser = new RequestParser(inStream);
-        parser.parse();
-        // ajQFC2#cVPyUT@8GxS$DPi
 
-        /*
-        OutputStream outStream = connection.getOutputStream();
-        
-        outStream.write(streamToBytes(basicResponse()));
-        System.out.println("la réponse envoyé :" + basicResponse());*/
+        ResponseBuilder builder = new ResponseBuilder(parser.parse());
+        String response = builder.build();
+        outStream.write(response.getBytes(Charset.forName("UTF-8")));
+        System.out.println("la réponse envoyé :" + response);
 
         server.close();
     }
@@ -36,4 +35,4 @@ public class HTTPServer {
         HTTPServer server = new HTTPServer(8080);
         server.start();
     }
-}
+} 

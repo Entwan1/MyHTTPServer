@@ -51,13 +51,15 @@ public class RequestParser{
         return header;
     }
 
-    public void parse() throws IOException{
+    public List<String> parse() throws IOException{
         List<String> input = readHeader(inStream);
+        List<String> output = new ArrayList<String>();
         for(String line : input){
             String[] splitedLine = line.split("\\s+");
             for(String w : splitedLine){
-                System.out.println(w);
+                output.add(w);
             }
         }
+        return output;
     }
 }
