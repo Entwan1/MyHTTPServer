@@ -16,12 +16,10 @@ public class ResponseBuilder{
     }
 
     public String buildGetResponse() throws FileNotFoundException, IOException{
-        //String path = "html_files" + request.get(1);
-        String path = "html_files/index.html";
-        System.out.println(path);
-        FileManager fileManager = new FileManager(path);
-        String content = fileManager.getFile();
-        String builtHeader = "HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length:";
+        FileManager fileManager = new FileManager("html_files");
+        String content = fileManager.getFile(request.get(1));
+        System.out.println(content);
+        String builtHeader = "HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\nContent-Length:";
 
         String response = builtHeader + content.length() + "\n\n" + content;
         return response;
