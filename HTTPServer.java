@@ -12,22 +12,27 @@ public class HTTPServer {
 
     public void start() throws IOException{
         ServerSocket server  = new ServerSocket(port);
-        System.out.println("Waiting for connection");
 
-        Socket connection = server.accept();
-        System.out.println("connection received from : " + connection.getInetAddress().getHostName());
-        
-        InputStream inStream = connection.getInputStream();
-        OutputStream outStream = connection.getOutputStream();
-        System.out.println("############################");
-        
-        RequestParser parser = new RequestParser(inStream);
+        while(!server.isClosed()){
+            System.out.println("Waiting for connection");
+            Socket connection = server.accept();
+            System.out.println("connection received from : " + connection.getInetAddress().getHostName());
+            
+            InputStream inStream = connection.getInputStream();
+            OutputStream outStream = connection.getOutputStream();
+            
+            RequestParser parser = new RequestParser(inStream);
+            
+            boolean keepAlive = true;
+            while(keepAlive){
+                ResponseBuilder builder = new ResponseBuilder(parser.parse());
+                keepAlive = builder.isKeepAlive();
+                String response = builder.build();
 
-        ResponseBuilder builder = new ResponseBuilder(parser.parse());
-        String response = builder.build();
-        outStream.write(response.getBytes(Charset.forName("UTF-8")));
-        System.out.println("la réponse envoyé :" + response);
-
+                outStream.write(response.getBytes(Charset.forName("UTF-8")));
+                System.out.println("la réponse envoyé :\n" + response);
+            }
+        }
         server.close();
     }
 
