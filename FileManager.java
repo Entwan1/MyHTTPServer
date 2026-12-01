@@ -1,41 +1,33 @@
 import java.io.FileNotFoundException;
 import java.io.File;
 import java.util.Scanner;
+import java.util.Optional;
 
 public class FileManager {
-    private final String dir;
 
-    FileManager(String d){
-        this.dir = d;
-    }
-
-    public String readFile(File myFile) throws FileNotFoundException{
+    public String readFile(File myFile) throws FileNotFoundException {
         Scanner myScan = new Scanner(myFile);
-        String data = "";
+        StringBuilder data = new StringBuilder();
         while (myScan.hasNextLine()){
-            data = data + myScan.nextLine();
+            data.append(myScan.nextLine());
+            if (myScan.hasNextLine()) data.append("\n");
         }
         myScan.close();
-        return data;
+        return data.toString();
     }
 
-    public String getFile(String requestPath) throws FileNotFoundException{
-        
-        String pathToFileNotFind = "error_files/404.html";
-        String path;
-        if(requestPath.equals("/")){
-            path = dir + "/index.html";
-        } else {
-            path = dir + requestPath;
+    public Optional<String> getFileToString(String requestedPath) {
+        File file = new File(getComputedPath(requestedPath));
+        try {
+            return Optional.of(readFile(file));
         }
-        File file = new File(path);
+        catch (FileNotFoundException exception) {
+            System.out.println(exception.getMessage());
+            return Optional.empty();
+        }
+    }
 
-        if(file.exists() && !file.isDirectory()){
-            return readFile(file);
-        }
-        else{
-            File fileNotFind = new File(pathToFileNotFind);
-            return readFile(fileNotFind);
-        }
+    private String getComputedPath(String requestedPath) {
+        return String.format("files%s", requestedPath);
     }
 }

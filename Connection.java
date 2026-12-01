@@ -1,0 +1,115 @@
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.Socket;
+import java.util.Optional;
+
+import Enums.HttpMethod;
+import Models.Request;
+import Models.Response;
+
+public class Connection {
+
+    private Socket socket;
+    private InputStream inStream;
+    private OutputStream outStream;
+    private StreamService streamService;
+
+    public Connection(Socket socket) {
+        this.socket = socket;
+        this.streamService = new StreamService();
+        try {
+            System.out.println("connection received from : " + getInfos());
+            this.inStream = socket.getInputStream();
+            this.outStream = socket.getOutputStream();
+            handle();
+        }
+        catch (IOException exception) {
+            System.err.println("Unexpected Socket error :" + exception.getMessage());
+        }
+    }
+    
+    public void handle(){
+        System.out.println("handle of this connection");
+
+        RequestBuilder requestBuilder = new RequestBuilder();
+        ResponseBuilder responseBuilder = new ResponseBuilder();
+
+        Boolean connectionAlive = true;
+        while (connectionAlive) {
+            Optional<Request> request = getRequestIfExist(requestBuilder);
+
+            if (request.isPresent()) {
+                if (!request.get().getIsKeepAlive()) {
+                    connectionAlive = false;
+                }
+                String response = buildResponse(responseBuilder, request.get()).toString();
+                try {
+                    streamService.writeStringStream(outStream, response);
+                    System.out.println("la réponse envoyée :\n" + response);
+                }
+                catch (IOException exception){
+                    connectionAlive = false;
+                    System.out.println("Output stream error :" + exception.getMessage());
+                }
+            }
+        }
+    }
+
+    public String getInfos(){
+        return this.socket.getInetAddress().getHostName();
+    }
+
+    private Optional<Request> getRequestIfExist(RequestBuilder requestBuilder){
+        try {
+            return buildRequestFromStream(requestBuilder);
+        }
+        catch (Exception exception) {
+            System.out.println(exception.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private Optional<Request> buildRequestFromStream(RequestBuilder requestBuilder) throws IOException, Exception {
+        String firstLine = streamService.readLine(this.inStream);
+        if (firstLine == null) {
+            return Optional.empty();
+        }
+        String[] firstLineSplited = firstLine.split(" ");
+        if (firstLineSplited.length != 3){
+            throw new Exception("The first line of the request is malformed");
+        }
+        requestBuilder.parseRequestType(firstLineSplited[0])
+            .parseFilePath(firstLineSplited[1])
+            .parseHTTPVersion(firstLineSplited[2]);
+        
+        String current = streamService.readLine(inStream);
+        while (current != null) {
+            String[] splited = current.split(":");
+
+            if (splited.length == 2){
+                try {
+                    requestBuilder.parseHTTPParameter(splited[0], splited[1]);
+                }
+                catch (Exception exception){
+                    System.out.println(exception.getMessage());
+                }
+            }
+            current = streamService.readLine(inStream);
+        }
+        Request request = requestBuilder.getRequest();
+
+        if (request.getHttpMethod().equals(HttpMethod.POST)){
+            throw new Exception("The POST method is not supported for now");
+        }
+        
+        return Optional.of(request);
+    }
+
+    private Response buildResponse(ResponseBuilder responseBuilder, Request request){
+        return responseBuilder.setHttpVersion(request.getHttpVersion())
+            .buildResponseBody(request.getRequestedPath())
+            .getResponse();
+    }
+
+}

@@ -1,43 +1,36 @@
 import java.net.*;
-import java.nio.charset.Charset;
+import java.time.LocalTime;
 import java.io.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.logging.Logger;
 
 public class HTTPServer {
-    
-    private final int port;
 
-    public HTTPServer(int port) throws IOException{
+    private final int port;
+    private final Logger logger;
+
+    public HTTPServer(int port) throws IOException {
         this.port = port;
+        this.logger = Logger.getLogger("app_logger");
     }
 
-    public void start() throws IOException{
-        ServerSocket server  = new ServerSocket(port);
-
-        while(!server.isClosed()){
-            System.out.println("Waiting for connection");
-            Socket connection = server.accept();
-            System.out.println("connection received from : " + connection.getInetAddress().getHostName());
-            
-            InputStream inStream = connection.getInputStream();
-            OutputStream outStream = connection.getOutputStream();
-            
-            RequestParser parser = new RequestParser(inStream);
-            
-            boolean keepAlive = true;
-            while(keepAlive){
-                ResponseBuilder builder = new ResponseBuilder(parser.parse());
-                keepAlive = builder.isKeepAlive();
-                String response = builder.build();
-
-                outStream.write(response.getBytes(Charset.forName("UTF-8")));
-                System.out.println("la réponse envoyé :\n" + response);
-            }
+    public void start() throws IOException, Exception {
+        ServerSocket server = new ServerSocket(port);
+        int connectionCtr = 0;
+        ExecutorService pool = Executors.newFixedThreadPool(10);
+        
+        while (!server.isClosed()) {
+            Socket new_client = server.accept();
+            connectionCtr += 1;
+            System.out.println("A connection has been accepted, number of connections:" + connectionCtr);
+            pool.execute(() -> new Connection(new_client));
         }
+
         server.close();
     }
-
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, Exception {
         HTTPServer server = new HTTPServer(8080);
         server.start();
     }
-} 
+}

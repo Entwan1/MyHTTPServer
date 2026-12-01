@@ -1,0 +1,50 @@
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.net.Socket;
+import java.nio.charset.Charset;
+
+public class StreamService {
+    
+    public StreamService() {
+
+    }
+
+    public Integer bytesAvailable(InputStream inputStream) throws IOException{
+        return inputStream.available();
+    }
+
+    public String readLine(InputStream inputStream) throws IOException {
+        int currentByte;
+        int previousByte = -1;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        int bytesNumber = 0;
+
+        while (true){
+            currentByte = inputStream.read();
+            buffer.write(currentByte);
+            bytesNumber ++;
+
+            if (currentByte == -1){
+                throw new IOException("The client has ended the connection");
+            }
+            if (currentByte == '\n' && previousByte == '\r' && bytesNumber <= 2){
+                System.out.println("No bytes left in the stream");
+                return null;
+            }
+            if (currentByte == '\n' && previousByte == '\r'){
+                break;
+            }
+            previousByte = currentByte;
+        }
+        return buffer.toString().substring(0, bytesNumber-2);
+    }
+
+    public void writeStringStream(OutputStream outputStream, String string) throws IOException {
+        outputStream.write(string.getBytes(Charset.forName("UTF-8")));
+        outputStream.flush();
+    }
+}

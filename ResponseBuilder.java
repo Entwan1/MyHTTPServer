@@ -1,92 +1,54 @@
-import java.util.List;
-import java.util.Scanner;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.logging.Logger;
 
-public class ResponseBuilder{
+import Enums.HttpCode;
 
-    final private List<String> request;
+import java.util.Optional;
 
-    ResponseBuilder(List<String> req){
-        this.request = req;
+import Models.Response;
+import Models.HeaderParam;
+
+public class ResponseBuilder {
+
+    private final FileManager fileManager;
+
+    private final Logger logger;
+
+    private Response response;
+
+    ResponseBuilder(){
+        this.fileManager = new FileManager();
+        this.logger = Logger.getLogger("app_logger");
+        this.response = new Response();
     }
 
-    public boolean isKeepAlive(){
-        int ct = 0;
-        for(String token : request){
-            if(token.equals("Connection:") && request.get(ct+1).equals("keep-alive")){
-                return true;
-            }
-            ct = ct + 1;
-        }
-        return false;
-    }
+    public ResponseBuilder buildResponseBody(String requestedPath) {
+        
+        Optional<String> fileContent = fileManager.getFileToString(requestedPath);
 
-    public String readFile(File myFile) throws FileNotFoundException{
-        Scanner myScan = new Scanner(myFile);
-        String data = "";
-        while (myScan.hasNextLine()){
-            data = data + myScan.nextLine();
-        }
-        myScan.close();
-        return data;
-    }
+        if (fileContent.isPresent()){
+            String length = String.valueOf(fileContent.get().getBytes(StandardCharsets.UTF_8).length);
 
-    public String getPath(String reqpath, String dir) throws FileNotFoundException {
-        String path;
-        if(reqpath.equals("/")){
-            path = dir + "/index.html";
+            this.response.setHttpCode(HttpCode.c200);
+            this.response.setBody(fileContent.get());
+            this.response.addParameter(new HeaderParam("Content-Length", length));
         }
         else {
-            path = dir + reqpath;
+            this.response.setHttpCode(HttpCode.c404);
         }
 
-        File file = new File(path);
-        if(file.exists() && !file.isDirectory()){
-            return path;
-        }
-        else{
-            if(reqpath.matches(".*\\.css")){
-                return "error_files/404.css";
-            } else {
-                return "error_files/404.html";
-            }
-        }
+        return this;
     }
 
-    public String getContentType(String reqpath){
-        if(reqpath.matches(".*\\.html")){
-            return "Content-Type: text/html; charset=UTF-8";
-        }
-        else if (reqpath.matches(".*\\.css")) {
-            return "Content-Type: text/css; charset=UTF-8";
-        }
-        else {
-            return "Content-Type: text/plain; charset=UTF-8";
-        }
-    }
-
-    public String buildGetResponse() throws FileNotFoundException, IOException{
-
-        String path = getPath(request.get(1), "html_files");
-        File file = new File(path);
-        String content = readFile(file);
-
-        String builtHeader = "HTTP/1.1 200 OK\n" + getContentType(path) + "\nContent-Length:";
-
-        String response = builtHeader + content.length() + "\n\n" + content;
-        return response;
+    public ResponseBuilder setHttpVersion(String version){
+        this.response.setHttpVersion(version);
+        return this;
     }
     
-    public String build() throws IOException{
-        System.out.println(request);
-        if(request.get(0).equals("GET")){
-            return buildGetResponse();
+    public Response getResponse(){
+        if (response.getHttpVersion() == null || response.getHttpCode() == null){
+            throw new Error("Response incomplete");
         }
-        else {
-            System.err.println("Erreur de réception de la requête");
-            return null;
-        }
+        return this.response;
     }
 }
