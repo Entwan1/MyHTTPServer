@@ -1,5 +1,7 @@
 import Enums.HttpMethod;
 import Models.Request;
+import Exceptions.RequestParamException;
+import Exceptions.RequestParsingException;
 
 public class RequestBuilder {
 
@@ -13,7 +15,7 @@ public class RequestBuilder {
         this.request = new Request();
     }
 
-    public RequestBuilder parseRequestType(String to_parse) throws Exception {
+    public RequestBuilder parseRequestType(String to_parse) throws RequestParsingException {
         switch (formatInput(to_parse)) {
             case "get":
                 this.request.setHttpMethod(HttpMethod.GET);
@@ -22,26 +24,26 @@ public class RequestBuilder {
                 this.request.setHttpMethod(HttpMethod.POST);
                 break;
             default:
-                throw new Exception("This HTTP Method does not exist : " + to_parse); // Define a request parse error
+                throw new RequestParsingException("This HTTP Method does not exist : " + to_parse); // Define a request parse error
         }
         return this;
     }
 
-    public RequestBuilder parseFilePath(String to_parse) throws Exception {
+    public RequestBuilder parseFilePath(String to_parse) throws RequestParsingException {
         if (to_parse.equals("/")){
             request.setRequestedPath("/index.html");
             return this;
         }
         if (!formatInput(to_parse).matches("/([a-zA-Z0-9._-]+/)*[a-zA-Z0-9_-]+\\.[a-zA-Z0-9]+")){
-            throw new Exception("The requested path is malformed : " + to_parse);
+            throw new RequestParsingException("The requested path is malformed : " + to_parse);
         }
         request.setRequestedPath(to_parse);
         return this;
     }
 
-    public RequestBuilder parseHTTPVersion(String version) throws Exception {
+    public RequestBuilder parseHTTPVersion(String version) throws RequestParsingException {
         if (!formatInput(version).equals("http/1.1")){
-            throw new Exception(String.format("This version %s of HTTP is not supported", formatInput(version)));
+            throw new RequestParsingException(String.format("This version %s of HTTP is not supported", formatInput(version)));
         }
         request.setHttpVersion(version);
         return this;
@@ -53,13 +55,13 @@ public class RequestBuilder {
         }
     }
 
-    public RequestBuilder parseHTTPParameter(String parameter, String value) throws Exception {
+    public RequestBuilder parseHTTPParameter(String parameter, String value) throws RequestParamException {
         switch (formatInput(parameter)) {
             case "connection":
                 parseConnectionValue(value);
                 break;
             default:
-                throw new Exception("This HTTP Parameter is not supported : " + parameter); // Define a request parse error
+                throw new RequestParamException(parameter, value);
         }
         return this;
     }

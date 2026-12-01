@@ -16,8 +16,8 @@ public class FileManager {
         return data.toString();
     }
 
-    public Optional<String> getFileToString(String requestedPath) {
-        File file = new File(getComputedPath(requestedPath));
+    public Optional<String> getFileToString(String path) {
+        File file = new File(path);
         try {
             return Optional.of(readFile(file));
         }
@@ -25,9 +25,5 @@ public class FileManager {
             System.out.println(exception.getMessage());
             return Optional.empty();
         }
-    }
-
-    private String getComputedPath(String requestedPath) {
-        return String.format("files%s", requestedPath);
     }
 }

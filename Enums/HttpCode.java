@@ -3,7 +3,8 @@ package Enums;
 public enum HttpCode {
     c200("200", "OK"),
     c403("403","Forbidden"),
-    c404("404", "Not Found");
+    c404("404", "Not Found"),
+    c500("500", "Internal Server Error");
 
     private final String code;
     private final String message;

@@ -5,6 +5,8 @@ import java.net.Socket;
 import java.util.Optional;
 
 import Enums.HttpMethod;
+import Exceptions.RequestMethodException;
+import Exceptions.RequestParsingException;
 import Models.Request;
 import Models.Response;
 
@@ -29,7 +31,7 @@ public class Connection {
         }
     }
     
-    public void handle(){
+    public void handle() throws IOException {
         System.out.println("handle of this connection");
 
         RequestBuilder requestBuilder = new RequestBuilder();
@@ -60,24 +62,28 @@ public class Connection {
         return this.socket.getInetAddress().getHostName();
     }
 
-    private Optional<Request> getRequestIfExist(RequestBuilder requestBuilder){
+    private Optional<Request> getRequestIfExist(RequestBuilder requestBuilder) throws IOException {
         try {
             return buildRequestFromStream(requestBuilder);
         }
-        catch (Exception exception) {
+        catch (RequestParsingException exception) {
+            System.out.println(exception.getMessage());
+            return Optional.empty();
+        }
+        catch (RequestMethodException exception) {
             System.out.println(exception.getMessage());
             return Optional.empty();
         }
     }
 
-    private Optional<Request> buildRequestFromStream(RequestBuilder requestBuilder) throws IOException, Exception {
+    private Optional<Request> buildRequestFromStream(RequestBuilder requestBuilder) throws IOException, RequestParsingException, RequestMethodException {
         String firstLine = streamService.readLine(this.inStream);
         if (firstLine == null) {
             return Optional.empty();
         }
         String[] firstLineSplited = firstLine.split(" ");
         if (firstLineSplited.length != 3){
-            throw new Exception("The first line of the request is malformed");
+            throw new RequestParsingException("The first line of the request is malformed");
         }
         requestBuilder.parseRequestType(firstLineSplited[0])
             .parseFilePath(firstLineSplited[1])
@@ -100,7 +106,7 @@ public class Connection {
         Request request = requestBuilder.getRequest();
 
         if (request.getHttpMethod().equals(HttpMethod.POST)){
-            throw new Exception("The POST method is not supported for now");
+            throw new RequestMethodException("The POST method is not supported for now");
         }
         
         return Optional.of(request);

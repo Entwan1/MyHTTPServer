@@ -24,6 +24,7 @@ public class ResponseBuilder {
 
     public ResponseBuilder buildResponseBody(String requestedPath) {
         
+        requestedPath = String.format("files%s", requestedPath);
         Optional<String> fileContent = fileManager.getFileToString(requestedPath);
 
         if (fileContent.isPresent()){
@@ -34,7 +35,17 @@ public class ResponseBuilder {
             this.response.addParameter(new HeaderParam("Content-Length", length));
         }
         else {
-            this.response.setHttpCode(HttpCode.c404);
+            Optional<String> file404Content = fileManager.getFileToString("files/error_files/404.html");
+            if (file404Content.isPresent()){
+                String length = String.valueOf(file404Content.get().getBytes(StandardCharsets.UTF_8).length);
+
+                this.response.setHttpCode(HttpCode.c404);
+                this.response.setBody(file404Content.get());
+                this.response.addParameter(new HeaderParam("Content-Length", length));
+            }
+            else{
+                this.response.setHttpCode(HttpCode.c500);
+            }
         }
 
         return this;
