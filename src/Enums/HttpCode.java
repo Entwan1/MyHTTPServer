@@ -2,6 +2,7 @@ package src.Enums;
 
 public enum HttpCode {
     c200("200", "OK"),
+    c400("400", "Bad Request"),
     c403("403","Forbidden"),
     c404("404", "Not Found"),
     c500("500", "Internal Server Error");

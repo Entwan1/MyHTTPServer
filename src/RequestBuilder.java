@@ -31,11 +31,7 @@ public class RequestBuilder {
     }
 
     public RequestBuilder parseFilePath(String to_parse) throws RequestParsingException {
-        if (to_parse.equals("/")){
-            request.setRequestedPath("/index.html");
-            return this;
-        }
-        if (!formatInput(to_parse).matches("/([a-zA-Z0-9._-]+/)*[a-zA-Z0-9_-]+\\.[a-zA-Z0-9]+")){
+        if (!formatInput(to_parse).matches("^[a-zA-Z0-9/._-]*$")){
             throw new RequestParsingException("The requested path is malformed : " + to_parse);
         }
         request.setRequestedPath(to_parse);

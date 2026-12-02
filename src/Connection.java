@@ -5,11 +5,15 @@ import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Optional;
 
+import src.Constants.FileConstants;
+import src.Constants.HttpConstants;
+import src.Enums.HttpCode;
 import src.Enums.HttpMethod;
 import src.Exceptions.RequestMethodException;
 import src.Exceptions.RequestParsingException;
 import src.Models.Request;
 import src.Models.Response;
+import src.Service.FileService;
 import src.Service.StreamService;
 
 public class Connection {
@@ -18,10 +22,12 @@ public class Connection {
     private InputStream inStream;
     private OutputStream outStream;
     private StreamService streamService;
+    private FileService fileService;
 
     public Connection(Socket socket) {
         this.socket = socket;
         this.streamService = new StreamService();
+        this.fileService = new FileService();
         try {
             System.out.println("connection received from : " + getInfos());
             this.inStream = socket.getInputStream();
@@ -43,20 +49,19 @@ public class Connection {
         while (connectionAlive) {
             Optional<Request> request = getRequestIfExist(requestBuilder);
 
-            if (request.isPresent()) {
-                if (!request.get().getIsKeepAlive()) {
-                    connectionAlive = false;
-                }
-                String response = buildResponse(responseBuilder, request.get()).toString();
-                try {
-                    streamService.writeStringStream(outStream, response);
-                    System.out.println("la réponse envoyée :\n" + response);
-                }
-                catch (IOException exception){
-                    connectionAlive = false;
-                    System.out.println("Output stream error :" + exception.getMessage());
-                }
+            /*
+            if (request.isPresent() && request.get().getIsKeepAlive()){
+                connectionAlive = true;
+            }*/
+            String response = buildResponse(responseBuilder, request).toString();
+            try {
+                streamService.writeStringStream(outStream, response);
+                System.out.println("la réponse envoyée :\n" + response);
             }
+            catch (IOException exception){
+                connectionAlive = false;
+                System.out.println("Output stream error :" + exception.getMessage());
+            }   
         }
     }
 
@@ -114,10 +119,48 @@ public class Connection {
         return Optional.of(request);
     }
 
-    private Response buildResponse(ResponseBuilder responseBuilder, Request request){
+    private Response buildResponse(ResponseBuilder responseBuilder, Optional<Request> requestIfExists) {
+
+        if (requestIfExists.isEmpty()){
+            return buildErrorResponse(HttpCode.c400, responseBuilder);
+        }
+        Request request = requestIfExists.get();
+        Optional<String> fileContent = fileService.getFileToString(formatPath(request.getRequestedPath()));
+        
+        if (fileContent.isEmpty()){
+            return buildErrorResponse(HttpCode.c404, responseBuilder);
+        }
         return responseBuilder.setHttpVersion(request.getHttpVersion())
-            .buildResponseBody(request.getRequestedPath())
+            .setHttpCode(HttpCode.c200)
+            .setResponseBody(fileContent.get())
             .getResponse();
     }
 
+    private Response buildErrorResponse(HttpCode code, ResponseBuilder builder) {
+
+        String error_path = FileConstants.ERROR_DIR.concat(code.getCode().concat(FileConstants.HTML_EXTENSION));
+        Optional<String> error_Content = fileService.getFileToString(formatPath(error_path));
+
+        if (error_Content.isEmpty()){
+            return buildError500Response(builder);
+        }
+        return builder.setHttpVersion(HttpConstants.VERSION)
+            .setHttpCode(code)
+            .setResponseBody(error_Content.get())
+            .getResponse();
+    }
+
+    private Response buildError500Response(ResponseBuilder builder) {
+        return builder.setHttpVersion(HttpConstants.VERSION)
+            .setHttpCode(HttpCode.c500)
+            .setResponseBody("<h1> Error 500: Unexpected server error </h1>")
+            .getResponse();
+    }
+
+    private String formatPath(String path){
+        if (path.equals(FileConstants.SERVER_ROOT)){
+            return FileConstants.ROOT_DIR.concat(FileConstants.DEFAULT_FILE);
+        }
+        return FileConstants.ROOT_DIR.concat(path);
+    }
 }

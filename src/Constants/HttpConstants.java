@@ -2,10 +2,13 @@ package src.Constants;
 
 public final class HttpConstants {
 
-    public static final class Headers {
+    public static final String VERSION = "http/1.1";
+
+    public static final class Header {
         public static final String ACCEPT = "Accept";
         public static final String HOST = "Host";
         public static final String CONNECTION = "Connection";
+        public static final String CONTENT_LENGHT = "Content-Length";
     }
 
     public static final class Values {
