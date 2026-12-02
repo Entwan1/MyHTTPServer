@@ -1,4 +1,4 @@
-package Enums;
+package src.Enums;
 
 public enum FileType {
     CSS("css", "text/css"),

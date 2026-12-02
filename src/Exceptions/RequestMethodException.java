@@ -1,4 +1,4 @@
-package Exceptions;
+package src.Exceptions;
 
 public class RequestMethodException extends Exception {
 

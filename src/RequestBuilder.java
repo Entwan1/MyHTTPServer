@@ -1,7 +1,8 @@
-import Enums.HttpMethod;
-import Models.Request;
-import Exceptions.RequestParamException;
-import Exceptions.RequestParsingException;
+package src;
+import src.Enums.HttpMethod;
+import src.Exceptions.RequestParamException;
+import src.Exceptions.RequestParsingException;
+import src.Models.Request;
 
 public class RequestBuilder {
 

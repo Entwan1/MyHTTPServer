@@ -1,14 +1,16 @@
+package src;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Optional;
 
-import Enums.HttpMethod;
-import Exceptions.RequestMethodException;
-import Exceptions.RequestParsingException;
-import Models.Request;
-import Models.Response;
+import src.Enums.HttpMethod;
+import src.Exceptions.RequestMethodException;
+import src.Exceptions.RequestParsingException;
+import src.Models.Request;
+import src.Models.Response;
+import src.Service.StreamService;
 
 public class Connection {
 

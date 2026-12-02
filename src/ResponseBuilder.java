@@ -1,23 +1,23 @@
+package src;
 import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
-
-import Enums.HttpCode;
-
 import java.util.Optional;
 
-import Models.Response;
-import Models.HeaderParam;
+import src.Enums.HttpCode;
+import src.Models.HeaderParam;
+import src.Models.Response;
+import src.Service.FileService;
 
 public class ResponseBuilder {
 
-    private final FileManager fileManager;
+    private final FileService fileManager;
 
     private final Logger logger;
 
     private Response response;
 
     ResponseBuilder(){
-        this.fileManager = new FileManager();
+        this.fileManager = new FileService();
         this.logger = Logger.getLogger("app_logger");
         this.response = new Response();
     }

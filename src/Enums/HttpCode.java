@@ -1,4 +1,4 @@
-package Enums;
+package src.Enums;
 
 public enum HttpCode {
     c200("200", "OK"),

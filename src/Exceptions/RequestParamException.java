@@ -1,4 +1,4 @@
-package Exceptions;
+package src.Exceptions;
 
 public class RequestParamException extends Exception {
     

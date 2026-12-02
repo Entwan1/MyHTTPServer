@@ -1,5 +1,5 @@
-package Models;
-import Enums.HttpMethod;
+package src.Models;
+import src.Enums.HttpMethod;
 
 public class Request {
     private HttpMethod httpMethod;

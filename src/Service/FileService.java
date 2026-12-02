@@ -1,9 +1,10 @@
+package src.Service;
 import java.io.FileNotFoundException;
 import java.io.File;
 import java.util.Scanner;
 import java.util.Optional;
 
-public class FileManager {
+public class FileService {
 
     public String readFile(File myFile) throws FileNotFoundException {
         Scanner myScan = new Scanner(myFile);

@@ -1,4 +1,4 @@
-package Models;
+package src.Models;
 
 public class HeaderParam {
     private String parameter;
