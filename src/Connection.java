@@ -19,15 +19,22 @@ import src.Service.StreamService;
 public class Connection {
 
     private Socket socket;
+
     private InputStream inStream;
+
     private OutputStream outStream;
+
     private StreamService streamService;
+
     private FileService fileService;
 
-    public Connection(Socket socket) {
+    private Configuration conf;
+
+    public Connection(Socket socket, Configuration conf) {
         this.socket = socket;
         this.streamService = new StreamService();
         this.fileService = new FileService();
+        this.conf = conf;
         try {
             System.out.println("connection received from : " + getInfos());
             this.inStream = socket.getInputStream();
@@ -138,8 +145,8 @@ public class Connection {
 
     private Response buildErrorResponse(HttpCode code, ResponseBuilder builder) {
 
-        String error_path = FileConstants.ERROR_DIR.concat(code.getCode().concat(FileConstants.HTML_EXTENSION));
-        Optional<String> error_Content = fileService.getFileToString(formatPath(error_path));
+        String error_path = String.format("%s\\%s", this.conf.getErrorDir(), code.getCode().concat(FileConstants.HTML_EXTENSION));
+        Optional<String> error_Content = fileService.getFileToString(error_path);
 
         if (error_Content.isEmpty()){
             return buildError500Response(builder);
@@ -158,9 +165,13 @@ public class Connection {
     }
 
     private String formatPath(String path){
+        System.out.println("Requested path : " + path);
         if (path.equals(FileConstants.SERVER_ROOT)){
-            return FileConstants.ROOT_DIR.concat(FileConstants.DEFAULT_FILE);
+            return this.conf.getRoot().concat(FileConstants.DEFAULT_FILE);
         }
-        return FileConstants.ROOT_DIR.concat(path);
+        if (path.equals(String.format("/%s", FileConstants.ERROR_CSS))){
+            return this.conf.getErrorDir().concat(path);
+        }
+        return this.conf.getRoot().concat(path);
     }
 }
