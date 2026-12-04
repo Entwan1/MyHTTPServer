@@ -1,20 +1,20 @@
-package src;
+package entwan.myhttpserver;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Optional;
 
-import src.Constants.FileConstants;
-import src.Constants.HttpConstants;
-import src.Enums.HttpCode;
-import src.Enums.HttpMethod;
-import src.Exceptions.RequestMethodException;
-import src.Exceptions.RequestParsingException;
-import src.Models.Request;
-import src.Models.Response;
-import src.Service.FileService;
-import src.Service.StreamService;
+import entwan.myhttpserver.Constants.FileConstants;
+import entwan.myhttpserver.Constants.HttpConstants;
+import entwan.myhttpserver.Enums.HttpCode;
+import entwan.myhttpserver.Enums.HttpMethod;
+import entwan.myhttpserver.Exceptions.RequestMethodException;
+import entwan.myhttpserver.Exceptions.RequestParsingException;
+import entwan.myhttpserver.Models.Request;
+import entwan.myhttpserver.Models.Response;
+import entwan.myhttpserver.Service.FileService;
+import entwan.myhttpserver.Service.StreamService;
 
 public class Connection {
 

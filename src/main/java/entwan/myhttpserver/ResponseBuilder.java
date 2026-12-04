@@ -1,11 +1,11 @@
-package src;
+package entwan.myhttpserver;
 import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
 
-import src.Constants.HttpConstants;
-import src.Enums.HttpCode;
-import src.Models.HeaderParam;
-import src.Models.Response;
+import entwan.myhttpserver.Constants.HttpConstants;
+import entwan.myhttpserver.Enums.HttpCode;
+import entwan.myhttpserver.Models.HeaderParam;
+import entwan.myhttpserver.Models.Response;
 
 public class ResponseBuilder {
 

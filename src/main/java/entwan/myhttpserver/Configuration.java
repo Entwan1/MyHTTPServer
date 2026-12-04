@@ -1,4 +1,4 @@
-package src;
+package entwan.myhttpserver;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -19,11 +19,11 @@ public class Configuration {
         Properties properties = new Properties();
 
         try {
-            InputStream input = new FileInputStream("config/server.properties");
+            InputStream input = new FileInputStream(System.getProperty("config.file"));
             properties.load(input);
         }
         catch (Exception exception) {
-            String msg = String.format("Unable to load the configuration : %s");
+            String msg = String.format("Unable to load the configuration : %s", exception.getMessage());
             System.err.println(msg);
             throw new Error(msg);
         }

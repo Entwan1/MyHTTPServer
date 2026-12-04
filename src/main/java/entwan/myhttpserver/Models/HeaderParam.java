@@ -1,4 +1,4 @@
-package src.Models;
+package entwan.myhttpserver.Models;
 
 public class HeaderParam {
     private String parameter;

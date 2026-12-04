@@ -1,4 +1,4 @@
-package src.Exceptions;
+package entwan.myhttpserver.Exceptions;
 
 public class RequestMethodException extends Exception {
 

@@ -1,4 +1,4 @@
-package src;
+package entwan.myhttpserver;
 import java.net.*;
 import java.io.*;
 import java.util.concurrent.ExecutorService;
@@ -15,7 +15,7 @@ public class HTTPServer {
         this.conf = new Configuration();
     }
 
-    public void start() throws IOException, Exception {
+    public void start() throws IOException {
         ServerSocket server = new ServerSocket(conf.getPort());
         int connectionCtr = 0;
         ExecutorService pool = Executors.newFixedThreadPool(conf.getMaxConnections());

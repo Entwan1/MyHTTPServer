@@ -1,4 +1,4 @@
-package src.Service;
+package entwan.myhttpserver.Service;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;

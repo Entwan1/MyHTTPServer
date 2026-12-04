@@ -1,5 +1,5 @@
-package src.Models;
-import src.Enums.HttpMethod;
+package entwan.myhttpserver.Models;
+import entwan.myhttpserver.Enums.HttpMethod;
 
 public class Request {
     private HttpMethod httpMethod;

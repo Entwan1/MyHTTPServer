@@ -1,4 +1,4 @@
-package src.Constants;
+package entwan.myhttpserver.Constants;
 
 public final class FileConstants {
 

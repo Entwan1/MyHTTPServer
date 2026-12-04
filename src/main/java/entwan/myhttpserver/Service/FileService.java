@@ -1,4 +1,4 @@
-package src.Service;
+package entwan.myhttpserver.Service;
 import java.io.FileNotFoundException;
 import java.io.File;
 import java.util.Scanner;

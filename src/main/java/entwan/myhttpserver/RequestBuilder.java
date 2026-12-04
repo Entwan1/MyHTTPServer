@@ -1,8 +1,8 @@
-package src;
-import src.Enums.HttpMethod;
-import src.Exceptions.RequestParamException;
-import src.Exceptions.RequestParsingException;
-import src.Models.Request;
+package entwan.myhttpserver;
+import entwan.myhttpserver.Enums.HttpMethod;
+import entwan.myhttpserver.Exceptions.RequestParamException;
+import entwan.myhttpserver.Exceptions.RequestParsingException;
+import entwan.myhttpserver.Models.Request;
 
 public class RequestBuilder {
 

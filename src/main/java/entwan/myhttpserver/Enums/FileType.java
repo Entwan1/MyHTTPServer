@@ -1,4 +1,4 @@
-package src.Enums;
+package entwan.myhttpserver.Enums;
 
 public enum FileType {
     CSS("css", "text/css"),

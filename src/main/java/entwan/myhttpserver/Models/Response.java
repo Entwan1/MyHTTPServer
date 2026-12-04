@@ -1,6 +1,7 @@
-package src.Models;
-import src.Enums.HttpCode;
+package entwan.myhttpserver.Models;
 import java.util.ArrayList;
+
+import entwan.myhttpserver.Enums.HttpCode;
 
 public class Response {
 
