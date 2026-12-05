@@ -4,7 +4,12 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.Properties;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class Configuration {
+
+    private static final Logger log =  LoggerFactory.getLogger(Configuration.class);
 
     private int port;
 
@@ -23,9 +28,8 @@ public class Configuration {
             properties.load(input);
         }
         catch (Exception exception) {
-            String msg = String.format("Unable to load the configuration : %s", exception.getMessage());
-            System.err.println(msg);
-            throw new Error(msg);
+            log.error("Unable to load the configuration file of the server", exception);
+            throw new Error();
         }
 
         this.root = properties.getProperty("server.dir.root");

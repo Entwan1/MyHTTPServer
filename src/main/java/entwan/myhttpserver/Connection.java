@@ -5,11 +5,16 @@ import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import entwan.myhttpserver.Constants.FileConstants;
 import entwan.myhttpserver.Constants.HttpConstants;
+import entwan.myhttpserver.Constants.ServerConstants;
 import entwan.myhttpserver.Enums.HttpCode;
 import entwan.myhttpserver.Enums.HttpMethod;
 import entwan.myhttpserver.Exceptions.RequestMethodException;
+import entwan.myhttpserver.Exceptions.RequestParamException;
 import entwan.myhttpserver.Exceptions.RequestParsingException;
 import entwan.myhttpserver.Models.Request;
 import entwan.myhttpserver.Models.Response;
@@ -30,24 +35,25 @@ public class Connection {
 
     private Configuration conf;
 
-    public Connection(Socket socket, Configuration conf) {
+    private static final Logger log =  LoggerFactory.getLogger(Connection.class);
+
+    public Connection(Configuration conf, Socket socket) {
         this.socket = socket;
         this.streamService = new StreamService();
         this.fileService = new FileService();
         this.conf = conf;
         try {
-            System.out.println("connection received from : " + getInfos());
+            log.info("Connection received from : {}", getInfos());
             this.inStream = socket.getInputStream();
             this.outStream = socket.getOutputStream();
             handle();
         }
         catch (IOException exception) {
-            System.err.println("Unexpected Socket error :" + exception.getMessage());
+            log.warn(exception.getMessage());
         }
     }
     
     public void handle() throws IOException {
-        System.out.println("handle of this connection");
 
         RequestBuilder requestBuilder = new RequestBuilder();
         ResponseBuilder responseBuilder = new ResponseBuilder();
@@ -63,11 +69,12 @@ public class Connection {
             String response = buildResponse(responseBuilder, request).toString();
             try {
                 streamService.writeStringStream(outStream, response);
-                System.out.println("la réponse envoyée :\n" + response);
+                String logMsg = String.format("%s %s %s", ServerConstants.LOG_DELIMITER, response, ServerConstants.LOG_DELIMITER);
+                log.info("Response sent to the client : {}", logMsg);
             }
             catch (IOException exception){
                 connectionAlive = false;
-                System.out.println("Output stream error :" + exception.getMessage());
+                log.warn(exception.getMessage(), exception);
             }   
         }
     }
@@ -81,11 +88,11 @@ public class Connection {
             return buildRequestFromStream(requestBuilder);
         }
         catch (RequestParsingException exception) {
-            System.out.println(exception.getMessage());
+            log.warn("The request could not be parsed : {}", exception.getMessage());
             return Optional.empty();
         }
         catch (RequestMethodException exception) {
-            System.out.println(exception.getMessage());
+            log.warn("HTTP method error : {}", exception.getMessage());
             return Optional.empty();
         }
     }
@@ -93,10 +100,11 @@ public class Connection {
     private Optional<Request> buildRequestFromStream(RequestBuilder requestBuilder) throws IOException, RequestParsingException, RequestMethodException {
         String firstLine = streamService.readLine(this.inStream);
         if (firstLine == null) {
+            log.debug("the first line is empty, no request");
             return Optional.empty();
         }
         String[] firstLineSplited = firstLine.split(" ");
-        if (firstLineSplited.length != 3){
+        if (firstLineSplited.length != 3) {
             throw new RequestParsingException("The first line of the request is malformed");
         }
         requestBuilder.parseRequestType(firstLineSplited[0])
@@ -111,8 +119,8 @@ public class Connection {
                 try {
                     requestBuilder.parseHTTPParameter(splited[0], splited[1]);
                 }
-                catch (Exception exception){
-                    System.out.println(exception.getMessage());
+                catch (RequestParamException exception){
+                    log.warn(exception.getMessage());
                 }
             }
             current = streamService.readLine(inStream);
@@ -165,7 +173,7 @@ public class Connection {
     }
 
     private String formatPath(String path){
-        System.out.println("Requested path : " + path);
+        log.debug("Requested path : {}", path);
         if (path.equals(FileConstants.SERVER_ROOT)){
             return this.conf.getRoot().concat(FileConstants.DEFAULT_FILE);
         }

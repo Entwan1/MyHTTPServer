@@ -1,17 +1,19 @@
 package entwan.myhttpserver;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.net.*;
 import java.io.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.logging.Logger;
 
 public class HTTPServer {
 
     private final Configuration conf;
-    private final Logger logger;
+    // rappel: trace < debug < info < warn < error
+    private static final Logger log = LoggerFactory.getLogger(HTTPServer.class);
 
     public HTTPServer() throws IOException {
-        this.logger = Logger.getLogger("app_logger");
         this.conf = new Configuration();
     }
 
@@ -23,8 +25,8 @@ public class HTTPServer {
         while (!server.isClosed()) {
             Socket new_client = server.accept();
             connectionCtr += 1;
-            System.out.println("A connection has been accepted, number of connections:" + connectionCtr);
-            pool.execute(() -> new Connection(new_client, this.conf));
+            log.info("A connection has been accepted, number of connections : {}", connectionCtr);
+            pool.execute(() -> new Connection(this.conf, new_client));
         }
 
         server.close();

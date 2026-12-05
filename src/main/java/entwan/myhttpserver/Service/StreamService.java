@@ -5,7 +5,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class StreamService {
+
+    private static final Logger log =  LoggerFactory.getLogger(StreamService.class);
     
     public StreamService() {
     }
@@ -29,7 +34,7 @@ public class StreamService {
                 throw new IOException("The client has ended the connection");
             }
             if (currentByte == '\n' && previousByte == '\r' && bytesNumber <= 2){
-                System.out.println("No bytes left in the stream");
+                log.debug("No bytes left in the stream");
                 return null;
             }
             if (currentByte == '\n' && previousByte == '\r'){
