@@ -9,12 +9,9 @@ import entwan.myhttpserver.Models.Response;
 
 public class ResponseBuilder {
 
-    private final Logger logger;
-
     private Response response;
 
     ResponseBuilder(){
-        this.logger = Logger.getLogger("app_logger");
         this.response = new Response();
     }
 
