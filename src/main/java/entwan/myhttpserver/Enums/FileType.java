@@ -20,4 +20,22 @@ public enum FileType {
     public String getType(){
         return type;
     }
+
+    public static FileType getFromExtension(String extension) {
+        for (FileType fileType : values()) {
+            if (fileType.getExtension().equalsIgnoreCase(extension)) {
+                return fileType;
+            }
+        }
+        throw new IllegalArgumentException(String.format("Extension non supportée : %s", extension));
+    }
+    
+    public static FileType getFromType(String type) {
+        for (FileType fileType : values()) {
+            if (fileType.getType().equalsIgnoreCase(type.strip())) {
+                return fileType;
+            }
+        }
+        throw new IllegalArgumentException(String.format("FileType non supportée : %s", type.strip()));
+    }
 }

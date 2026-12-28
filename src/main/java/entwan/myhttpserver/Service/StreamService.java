@@ -45,8 +45,13 @@ public class StreamService {
         return buffer.toString().substring(0, bytesNumber-2);
     }
 
-    public void writeStringStream(OutputStream outputStream, String string) throws IOException {
-        outputStream.write(string.getBytes(Charset.forName("UTF-8")));
+    public byte[] stringToBytes(String string) {
+        return string.getBytes(Charset.forName("UTF-8"));
+    }
+
+    public void sendResponse(OutputStream outputStream, String header, byte[] body) throws IOException {
+        outputStream.write(header.getBytes(Charset.forName("UTF-8")));
+        outputStream.write(body);
         outputStream.flush();
     }
 }

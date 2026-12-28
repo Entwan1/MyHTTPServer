@@ -8,18 +8,15 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import entwan.myhttpserver.Constants.FileConstants;
-import entwan.myhttpserver.Constants.HttpConstants;
 import entwan.myhttpserver.Constants.ServerConstants;
-import entwan.myhttpserver.Enums.HttpCode;
 import entwan.myhttpserver.Enums.HttpMethod;
 import entwan.myhttpserver.Exceptions.RequestMethodException;
 import entwan.myhttpserver.Exceptions.RequestParamException;
 import entwan.myhttpserver.Exceptions.RequestParsingException;
 import entwan.myhttpserver.Models.Request;
 import entwan.myhttpserver.Models.Response;
-import entwan.myhttpserver.Service.FileService;
 import entwan.myhttpserver.Service.StreamService;
+import entwan.myhttpserver.Service.FileService;
 
 public class Connection {
 
@@ -35,12 +32,15 @@ public class Connection {
 
     private Configuration conf;
 
+    private ResponseAlgorithm algo;
+
     private static final Logger log =  LoggerFactory.getLogger(Connection.class);
 
-    public Connection(Configuration conf, Socket socket) {
+    public Connection(Configuration conf, Router router, FileService fileService, Socket socket) {
         this.socket = socket;
         this.streamService = new StreamService();
-        this.fileService = new FileService();
+        this.fileService = fileService;
+        this.algo = new ResponseAlgorithm(conf, fileService, router);
         this.conf = conf;
         try {
             log.info("Connection received from : {}", getInfos());
@@ -56,26 +56,32 @@ public class Connection {
     public void handle() throws IOException {
 
         RequestBuilder requestBuilder = new RequestBuilder();
-        ResponseBuilder responseBuilder = new ResponseBuilder();
+        ResponseBuilder responseBuilder = new ResponseBuilder(this.streamService);
 
-        Boolean connectionAlive = true;
-        while (connectionAlive) {
+        while (true) {
             Optional<Request> request = getRequestIfExist(requestBuilder);
 
-            /*
-            if (request.isPresent() && request.get().getIsKeepAlive()){
-                connectionAlive = true;
-            }*/
-            String response = buildResponse(responseBuilder, request).toString();
+            Response response = this.algo.buildResponse(responseBuilder, request);
+            String header = response.getHeader();
             try {
-                streamService.writeStringStream(outStream, response);
-                String logMsg = String.format("%s %s %s", ServerConstants.LOG_DELIMITER, response, ServerConstants.LOG_DELIMITER);
-                log.info("Response sent to the client : {}", logMsg);
+                streamService.sendResponse(outStream, header, response.getBody());
+                String logMsg = String.format("%s %s %s", ServerConstants.LOG_DELIMITER, header, ServerConstants.LOG_DELIMITER);
+                log.info("Response header sent to the client : {}", logMsg);
             }
             catch (IOException exception){
-                connectionAlive = false;
                 log.warn(exception.getMessage(), exception);
-            }   
+                this.inStream.close();
+                this.outStream.close();
+                this.socket.close();
+                break;
+            }
+            if (request.isEmpty() || !response.isKeepAlive()) {
+                log.info("The connexion has been ended by the server.");
+                this.inStream.close();
+                this.outStream.close();
+                this.socket.close();
+                break;
+            }
         }
     }
 
@@ -127,59 +133,10 @@ public class Connection {
         }
         Request request = requestBuilder.getRequest();
 
-        if (request.getHttpMethod().equals(HttpMethod.POST)){
-            throw new RequestMethodException("The POST method is not supported for now");
+        if (!request.getHttpMethod().equals(HttpMethod.GET)){
+            throw new RequestMethodException("Only get request are supported");
         }
         
         return Optional.of(request);
-    }
-
-    private Response buildResponse(ResponseBuilder responseBuilder, Optional<Request> requestIfExists) {
-
-        if (requestIfExists.isEmpty()){
-            return buildErrorResponse(HttpCode.c400, responseBuilder);
-        }
-        Request request = requestIfExists.get();
-        Optional<String> fileContent = fileService.getFileToString(formatPath(request.getRequestedPath()));
-        
-        if (fileContent.isEmpty()){
-            return buildErrorResponse(HttpCode.c404, responseBuilder);
-        }
-        return responseBuilder.setHttpVersion(request.getHttpVersion())
-            .setHttpCode(HttpCode.c200)
-            .setResponseBody(fileContent.get())
-            .getResponse();
-    }
-
-    private Response buildErrorResponse(HttpCode code, ResponseBuilder builder) {
-
-        String error_path = String.format("%s\\%s", this.conf.getErrorDir(), code.getCode().concat(FileConstants.HTML_EXTENSION));
-        Optional<String> error_Content = fileService.getFileToString(error_path);
-
-        if (error_Content.isEmpty()){
-            return buildError500Response(builder);
-        }
-        return builder.setHttpVersion(HttpConstants.VERSION)
-            .setHttpCode(code)
-            .setResponseBody(error_Content.get())
-            .getResponse();
-    }
-
-    private Response buildError500Response(ResponseBuilder builder) {
-        return builder.setHttpVersion(HttpConstants.VERSION)
-            .setHttpCode(HttpCode.c500)
-            .setResponseBody("<h1> Error 500: Unexpected server error </h1>")
-            .getResponse();
-    }
-
-    private String formatPath(String path){
-        log.debug("Requested path : {}", path);
-        if (path.equals(FileConstants.SERVER_ROOT)){
-            return this.conf.getRoot().concat(FileConstants.DEFAULT_FILE);
-        }
-        if (path.equals(String.format("/%s", FileConstants.ERROR_CSS))){
-            return this.conf.getErrorDir().concat(path);
-        }
-        return this.conf.getRoot().concat(path);
     }
 }

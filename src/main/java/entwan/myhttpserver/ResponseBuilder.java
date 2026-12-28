@@ -1,17 +1,28 @@
 package entwan.myhttpserver;
-import java.nio.charset.StandardCharsets;
-import java.util.logging.Logger;
 
-import entwan.myhttpserver.Constants.HttpConstants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import entwan.myhttpserver.Constants.HeaderConstants;
 import entwan.myhttpserver.Enums.HttpCode;
 import entwan.myhttpserver.Models.HeaderParam;
 import entwan.myhttpserver.Models.Response;
+import entwan.myhttpserver.Service.StreamService;
 
 public class ResponseBuilder {
 
+    private static final Logger log =  LoggerFactory.getLogger(ResponseBuilder.class);
+
     private Response response;
 
-    ResponseBuilder(){
+    private StreamService streamService;
+
+    ResponseBuilder(StreamService streamService){
+        reset();
+        this.streamService = streamService;
+    }
+
+    public void reset(){
         this.response = new Response();
     }
 
@@ -22,13 +33,17 @@ public class ResponseBuilder {
 
     public ResponseBuilder setParameter(String parameter, String value){
         this.response.addParameter(new HeaderParam(parameter, value));
+        if (parameter.equals(HeaderConstants.Parameter.CONNECTION) && value.equals(HeaderConstants.Values.KEEP_ALIVE)){
+            this.response.setIsKeepAlive(true);
+        }
         return this;
     }
 
     public ResponseBuilder setResponseBody(String body) {
-        String length = String.valueOf(body.getBytes(StandardCharsets.UTF_8).length);
-        this.response.setBody(body);
-        return this.setParameter(HttpConstants.Header.CONTENT_LENGHT, length);
+        byte[] bodyTobytes = streamService.stringToBytes(body);
+        String length = Integer.toString(bodyTobytes.length);
+        this.response.setBody(bodyTobytes);
+        return this.setParameter(HeaderConstants.Parameter.CONTENT_LENGHT, length);
     }
 
     public ResponseBuilder setHttpVersion(String version){
@@ -38,7 +53,8 @@ public class ResponseBuilder {
     
     public Response getResponse(){
         if (response.getHttpVersion() == null || response.getHttpCode() == null){
-            throw new Error("Response incomplete");
+            log.error("Response incomplete");
+            throw new Error();
         }
         return this.response;
     }

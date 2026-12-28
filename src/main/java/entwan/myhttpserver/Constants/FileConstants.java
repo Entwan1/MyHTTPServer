@@ -2,7 +2,7 @@ package entwan.myhttpserver.Constants;
 
 public final class FileConstants {
 
-    public static final String DEFAULT_FILE = "/index.html";
+    public static final String DEFAULT_FILE = "index.html";
 
     public static final String ERROR_CSS = "error.css";
 

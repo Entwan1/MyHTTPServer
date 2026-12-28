@@ -1,12 +1,14 @@
 package entwan.myhttpserver.Models;
+
 import entwan.myhttpserver.Enums.HttpMethod;
+import entwan.myhttpserver.Enums.FileType;
 
 public class Request {
     private HttpMethod httpMethod;
     private String requestedPath;
     private String httpVersion;
     private boolean isKeepAlive = false;
-
+    private FileType fileType;
 
     public Request() {
     }
@@ -27,6 +29,10 @@ public class Request {
         this.isKeepAlive = isKeepAlive;
     }
 
+    public void setFileType(FileType fileType){
+        this.fileType = fileType;
+    }
+
     public HttpMethod getHttpMethod() {
         return this.httpMethod;
     }
@@ -39,7 +45,11 @@ public class Request {
         return this.httpVersion;
     }
 
-    public boolean getIsKeepAlive(){
+    public boolean isKeepAlive(){
         return this.isKeepAlive;
+    }
+
+    public FileType getFileType(){
+        return this.fileType;
     }
 }

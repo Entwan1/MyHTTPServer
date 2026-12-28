@@ -8,7 +8,8 @@ public class Response {
     private String httpVersion;
     private HttpCode httpCode;
     private ArrayList<HeaderParam> params;
-    private String body = "";
+    private byte[] body;
+    private Boolean isKeepAlive = false;
     
     public Response(){
         params = new ArrayList<HeaderParam>();
@@ -22,11 +23,15 @@ public class Response {
         this.httpCode = code;
     }
 
+    public void setIsKeepAlive(Boolean keepAlive){
+        this.isKeepAlive = keepAlive;
+    }
+
     public void addParameter(HeaderParam param){
         params.add(param);
     }
 
-    public void setBody(String body){
+    public void setBody(byte[] body){
         this.body = body;
     }
 
@@ -38,8 +43,15 @@ public class Response {
         return this.httpCode;
     }
 
-    @Override
-    public String toString() {
+    public Boolean isKeepAlive(){
+        return this.isKeepAlive;
+    }
+
+    public byte[] getBody(){
+        return body;
+    }
+
+    public String getHeader() {
         String firstLine = String.format("%s %s %s\r\n", this.httpVersion, this.httpCode.getCode(), this.httpCode.getMessage());
         String paramsToString = "";
 
@@ -48,7 +60,7 @@ public class Response {
         }
         paramsToString = String.format("%s\r\n\r\n",paramsToString);
         
-        String response = String.format("%s %s %s", firstLine, paramsToString, body);
+        String response = String.format("%s %s", firstLine, paramsToString);
 
         return response;
     }
