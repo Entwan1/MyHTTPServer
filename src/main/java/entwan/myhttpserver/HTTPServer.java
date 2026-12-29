@@ -40,7 +40,6 @@ public class HTTPServer {
                 this.fileService,
                 new_client
             ));
-            connectionCtr -= 1;
         }
         server.close();
     }

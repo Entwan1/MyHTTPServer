@@ -86,7 +86,7 @@ public class Connection {
     }
 
     public String getInfos(){
-        return this.socket.getInetAddress().getHostName();
+        return this.socket.getRemoteSocketAddress().toString();
     }
 
     private Optional<Request> getRequestIfExist(RequestBuilder requestBuilder) throws IOException {
